@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Tema antes de pintar (evita parpadeo): preferencia guardada o la del teléfono
+  (function () {
+    var t = ''; try { t = localStorage.getItem('poli_tema') || ''; } catch (e) {}
+    if (t === 'oscuro' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== Sistema de diseño (Stitch: verde cancha, Inter, tarjetas redondeadas) ===== */
+  :root {
+    --verde:#22C55E; --on-verde:#002109; --verde-osc:#16A34A;
+    --verde-cont:#E6F5E2; --on-verde-cont:#003915;
+    --acento:#38BDF8; --error:#DC2626; --error-cont:#FEE2E2; --on-error-cont:#7F1D1D;
+    --fondo:#F8FAFC; --sup-baja:#F1F5F9; --sup:#FFFFFF; --sup-alta:#E2E8F0;
+    --texto:#0F172A; --texto-2:#3F465C; --borde:#8990A8; --borde-2:#CBD5E1;
+    --cancha:rgba(22,163,74,.20); --brillo:rgba(34,197,94,.45);
+    --sombra:0 1px 2px rgba(15,23,42,.05), 0 8px 24px rgba(15,23,42,.06);
+    --r-sm:6px; --r-md:12px; --r-lg:16px; --r-xl:24px;
+  }
+  html.dark {
+    --verde-cont:#003915; --on-verde-cont:#C5FFC9;
+    --error:#F87171; --error-cont:#450A0A; --on-error-cont:#FFDAD8;
+    --fondo:#0F172A; --sup-baja:#131B2E; --sup:#1E293B; --sup-alta:#283044;
+    --texto:#E2E8F0; --texto-2:#A3ABC4; --borde:#6F778E; --borde-2:#334155;
+    --cancha:rgba(34,197,94,.16); --brillo:rgba(34,197,94,.35);
+    --sombra:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; min-height:100vh; font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--fondo); color:var(--texto);
+    -webkit-font-smoothing:antialiased; transition:background-color .2s, color .2s; }
+  .num { font-variant-numeric:tabular-nums; }
+  .oculto { display:none !important; }
+  svg.i { width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+
+  /* Líneas de cancha de fondo (visibles en ambos modos) */
+  .cancha { position:fixed; inset:0; pointer-events:none; z-index:0; color:var(--cancha); }
+  .cancha svg { width:100%; height:100%; }
+  .franja { position:fixed; left:0; right:0; top:0; height:220px; pointer-events:none; z-index:0;
+    background:radial-gradient(120% 100% at 50% 0%, rgba(34,197,94,.16), transparent 70%); }
+
+  /* Encabezado */
+  header { position:relative; z-index:2; background:var(--sup); border-bottom:1px solid var(--borde-2); }
+  header::before { content:""; display:block; height:4px; background:linear-gradient(90deg, var(--verde), #4ADE80, var(--verde)); }
+  .cab { max-width:480px; margin:0 auto; padding:16px 20px; display:flex; align-items:center; gap:14px; }
+  .logo { width:48px; height:48px; border-radius:50%; background:var(--verde); color:var(--on-verde); display:grid; place-items:center; font-size:26px;
+    box-shadow:0 4px 14px var(--brillo); }
+  .cab-txt { flex:1; min-width:0; }
+  .cab-txt p { margin:0; font-size:12px; font-weight:500; letter-spacing:.2px; color:var(--texto-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cab-txt h1 { margin:0; font-size:22px; line-height:28px; font-weight:700; letter-spacing:-.25px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .btn-ico { width:42px; height:42px; border-radius:50%; border:1px solid var(--borde-2); background:var(--sup-baja); color:var(--texto);
+    display:grid; place-items:center; font-size:20px; cursor:pointer; transition:background .15s; }
+  .btn-ico:hover { background:var(--sup-alta); }
+
+  main { position:relative; z-index:1; max-width:480px; margin:0 auto; padding:20px 20px 40px; }
+  .card { background:var(--sup); border:1px solid var(--borde-2); border-radius:var(--r-lg); box-shadow:var(--sombra); padding:24px 20px;
+    animation:entrar .22s cubic-bezier(.2,0,0,1); }
+  @keyframes entrar { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .card-top { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+  .chip-ico { width:44px; height:44px; border-radius:var(--r-md); background:var(--verde-cont); color:var(--on-verde-cont); display:grid; place-items:center; font-size:24px; }
+  h2 { margin:0; font-size:24px; line-height:32px; font-weight:700; letter-spacing:-.25px; }
+  .sub { margin:4px 0 18px; font-size:16px; line-height:24px; color:var(--texto-2); }
+  .nota { margin:8px 0 0; font-size:13px; color:var(--texto-2); }
+
+  /* Formularios */
+  label { display:block; font-size:13px; font-weight:600; color:var(--texto-2); margin:16px 0 6px; }
+  input, select { width:100%; height:52px; font:inherit; font-size:17px; color:var(--texto); background:var(--sup-baja); border:1px solid var(--borde-2);
+    border-radius:var(--r-md); padding:0 14px; outline:none; transition:border-color .15s, box-shadow .15s; -webkit-appearance:none; appearance:none; }
+  select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238990A8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 12px center; background-size:20px; padding-right:40px; }
+  input:focus, select:focus { border-color:var(--verde); box-shadow:0 0 0 3px rgba(34,197,94,.25); }
+  input:disabled { opacity:.75; }
+  input.rut { height:64px; font-size:26px; font-weight:700; letter-spacing:1px; text-align:center; font-variant-numeric:tabular-nums; }
+  html.dark input[type=date] { color-scheme:dark; }
+
+  /* Botones */
+  .btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:58px; margin-top:20px; border:0; border-radius:var(--r-md);
+    background:var(--verde); color:var(--on-verde); font:inherit; font-size:18px; font-weight:700; cursor:pointer;
+    box-shadow:0 8px 24px var(--brillo), inset 0 1px 0 rgba(255,255,255,.35); transition:transform .15s ease-out, box-shadow .15s, opacity .15s; }
+  .btn svg.i { font-size:22px; }
+  .btn:hover { box-shadow:0 10px 30px var(--brillo), inset 0 1px 0 rgba(255,255,255,.35); }
+  .btn:active { transform:scale(.98); }
+  .btn:disabled { background:var(--sup-alta); color:var(--texto-2); box-shadow:none; cursor:default; transform:none; }
+  .btn.sec { background:var(--sup-baja); color:var(--texto); border:1px solid var(--borde-2); box-shadow:none; font-size:16px; min-height:50px; }
+  .link { display:block; margin:14px auto 0; padding:8px; background:none; border:0; font:inherit; font-size:15px; font-weight:500; color:var(--texto-2);
+    text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .link.verde { color:var(--verde-osc); font-weight:600; } html.dark .link.verde { color:var(--verde); }
+  .cargando-btn::after { content:""; width:18px; height:18px; border-radius:50%; border:2.5px solid currentColor; border-right-color:transparent; animation:girar .7s linear infinite; }
+
+  /* Mensajes */
+  .msg { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:var(--r-md); margin-top:14px; font-size:15px; line-height:21px; }
+  .msg svg.i { font-size:20px; margin-top:1px; }
+  .err { background:var(--error-cont); color:var(--on-error-cont); }
+
+  /* Talleres */
+  .talleres { display:flex; flex-direction:column; gap:8px; }
+  .taller { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:12px 14px; border-radius:var(--r-md); cursor:pointer;
+    background:var(--sup); border:1px solid var(--borde-2); color:var(--texto); font:inherit; transition:border-color .15s, background .15s, transform .15s; }
+  .taller:hover { border-color:var(--borde); }
+  .taller:active { transform:scale(.99); }
+  .taller .ic { width:42px; height:42px; border-radius:var(--r-md); background:var(--sup-baja); color:var(--texto-2); display:grid; place-items:center; font-size:22px; transition:background .15s, color .15s; }
+  .taller .tx { flex:1; min-width:0; }
+  .taller b { display:block; font-size:16px; line-height:22px; font-weight:600; }
+  .taller small { display:block; font-size:14px; line-height:20px; color:var(--texto-2); font-variant-numeric:tabular-nums; }
+  .taller .ok { font-size:24px; color:var(--verde); opacity:0; transform:scale(.6); transition:opacity .15s, transform .15s; }
+  .taller.sel { background:var(--verde-cont); border:2px solid var(--verde); padding:11px 13px; color:var(--on-verde-cont); }
+  .taller.sel .ic { background:var(--verde); color:var(--on-verde); }
+  .taller.sel small { color:var(--on-verde-cont); }
+  .taller.sel .ok { opacity:1; transform:none; }
+
+  /* Pantalla de resultado */
+  .res { text-align:center; padding:32px 20px 24px; }
+  .trofeo { position:relative; width:132px; height:132px; margin:0 auto 18px; }
+  .aro { position:absolute; inset:0; border-radius:50%; background:var(--verde); color:var(--on-verde); display:grid; place-items:center; font-size:68px;
+    box-shadow:0 0 0 10px rgba(34,197,94,.18), 0 0 0 22px rgba(34,197,94,.08), 0 12px 40px var(--brillo); animation:pop .45s cubic-bezier(.2,1.4,.4,1); }
+  .aro svg.i { stroke-width:3; }
+  .medalla { position:absolute; right:-6px; bottom:-4px; width:48px; height:48px; border-radius:50%; background:#FACC15; color:#713F12; display:grid; place-items:center;
+    font-size:26px; border:3px solid var(--sup); box-shadow:0 4px 12px rgba(0,0,0,.15); animation:pop .45s .2s cubic-bezier(.2,1.4,.4,1) both; }
+  .res.dup .aro { background:var(--acento); color:#001E2C; box-shadow:0 0 0 10px rgba(56,189,248,.18), 0 0 0 22px rgba(56,189,248,.08), 0 12px 40px rgba(56,189,248,.35); }
+  .res.dup .medalla { display:none; }
+  @keyframes pop { from { transform:scale(.3); opacity:0; } to { transform:none; opacity:1; } }
+  .kicker { margin:0; font-size:13px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--verde-osc); }
+  html.dark .kicker { color:var(--verde); }
+  .res.dup .kicker { color:#0284C7; } html.dark .res.dup .kicker { color:var(--acento); }
+  .res h2 { font-size:28px; line-height:34px; margin-top:4px; }
+  .res .gracias { margin:6px 0 18px; font-size:18px; color:var(--texto-2); }
+  .detalle { display:flex; align-items:center; gap:12px; text-align:left; padding:14px; border-radius:var(--r-md); background:var(--sup-baja); border:1px solid var(--borde-2); }
+  .detalle .ic { width:44px; height:44px; border-radius:var(--r-md); background:var(--verde-cont); color:var(--on-verde-cont); display:grid; place-items:center; font-size:24px; }
+  .detalle b { display:block; font-size:16px; font-weight:600; }
+  .detalle span { display:block; font-size:14px; color:var(--texto-2); font-variant-numeric:tabular-nums; }
+  .res .nota { margin-top:12px; font-size:14px; }
+  .cuenta { height:4px; border-radius:2px; background:var(--sup-alta); overflow:hidden; margin-top:18px; }
+  .cuenta i { display:block; height:100%; background:var(--verde); animation:cuenta 5s linear forwards; }
+  @keyframes cuenta { from { width:100%; } to { width:0; } }
+
+  /* Cargando */
+  .spinner { text-align:center; padding:72px 0; color:var(--texto-2); font-size:15px; }
+  .balon { width:52px; height:52px; margin:0 auto 14px; color:var(--verde); font-size:52px; animation:rebote .7s cubic-bezier(.3,0,.7,1) infinite alternate; }
+  @keyframes rebote { from { transform:translateY(-14px) rotate(0); } to { transform:translateY(8px) rotate(90deg); } }
+  @keyframes girar { to { transform:rotate(360deg); } }
+  .pie { text-align:center; font-size:12px; color:var(--texto-2); margin-top:20px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<!-- Íconos (SVG propios, sin descargas externas) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-basquet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2v20M5 4.9c2.8 2.8 2.8 11.4 0 14.2M19 4.9c-2.8 2.8-2.8 11.4 0 14.2"/></symbol>
+  <symbol id="i-voley" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M11.1 7.1a16.6 16.6 0 0 1 10.9 4M12 12a12.6 12.6 0 0 1-8.7 5M16.8 13.6a16.6 16.6 0 0 1-9 7.5M20.7 17a12.8 12.8 0 0 0-8.7-5 13.3 13.3 0 0 1 0-10M6.3 3.8a16.6 16.6 0 0 0 1.9 11.5"/></symbol>
+  <symbol id="i-futbol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7l4.2 3-1.6 5H9.4L7.8 10zM12 7V2.5M16.2 10l4.4-1.4M14.6 15l2.7 3.9M9.4 15l-2.7 3.9M7.8 10L3.4 8.6"/></symbol>
+  <symbol id="i-pesa" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol>
+  <symbol id="i-crono" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 14l3.5-3.5M10 2h4M12 2v4M19 7l1.5-1.5"/></symbol>
+  <symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-corazon" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12h4.3l1.5-3 3 6 1.5-3h7.3"/></symbol>
+  <symbol id="i-correr" viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="M8 21l3-6 3 2.5V22M6 11.5l3-3.5 4 .5 2.5 3.5 3.5 1M11 15l2-6.5"/></symbol>
+  <symbol id="i-caminar" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M9 22l2-6.5 2.5 2V22M8 12l2.5-3.5h2.5l1.5 4 2.5 1M11 15.5l1-7M18 12v10"/></symbol>
+  <symbol id="i-bochas" viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><circle cx="17" cy="9" r="4"/><circle cx="19.5" cy="18.5" r="1.5"/></symbol>
+  <symbol id="i-trofeo" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+  <symbol id="i-medalla" viewBox="0 0 24 24"><circle cx="12" cy="15" r="6"/><path d="M8.5 10.2L5 2h4l3 6.5M15.5 10.2L19 2h-4M12 12.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-check-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l3 3 5-6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-id" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M5 16.5c.6-1.2 1.7-2 3-2s2.4.8 3 2M14 10h5M14 14h3"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="cancha" aria-hidden="true">
+  <svg viewBox="0 0 390 884" fill="none" preserveAspectRatio="xMidYMid slice" stroke="currentColor" stroke-width="2.5">
+    <rect x="18" y="22" width="354" height="840" rx="18"/>
+    <line x1="18" y1="442" x2="372" y2="442"/>
+    <circle cx="195" cy="442" r="58"/><circle cx="195" cy="442" r="4" fill="currentColor"/>
+    <rect x="135" y="22" width="120" height="150"/><path d="M135 172a60 60 0 0 0 120 0"/>
+    <path d="M55 22v70c0 92 63 160 140 160s140-68 140-160V22"/>
+    <rect x="135" y="712" width="120" height="150"/><path d="M135 712a60 60 0 0 1 120 0"/>
+    <path d="M55 862v-70c0-92 63-160 140-160s140 68 140 160v70"/>
+  </svg>
+</div>
+<div class="franja" aria-hidden="true"></div>
+
+<header>
+  <div class="cab">
+    <div class="logo"><svg class="i" id="logoIco"><use href="#i-trofeo"/></svg></div>
+    <div class="cab-txt">
+      <p><?= recinto ?></p>
+      <h1 id="subtitulo">Asistencia</h1>
+    </div>
+    <button class="btn-ico" id="bTema" type="button" aria-label="Cambiar modo claro u oscuro" onclick="cambiarTema()"><svg class="i"><use id="icoTema" href="#i-luna"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <div id="cargando" class="spinner"><svg class="i balon"><use href="#i-basquet"/></svg><span id="txtCargando">Cargando…</span></div>
+
+  <!-- Paso 1: ingresar RUT -->
+  <section id="vRut" class="card oculto">
+    <div class="card-top"><div class="chip-ico"><svg class="i"><use href="#i-id"/></svg></div><h2>Ingresa tu RUT</h2></div>
+    <p class="sub">Para marcar tu asistencia en el taller.</p>
+    <input id="rut" class="rut" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="12.345.678-9" maxlength="12" aria-label="RUT">
+    <p class="nota">Solo la primera vez en este teléfono. Con puntos y guion, por ejemplo 12.345.678-5.</p>
+    <div id="errRut" class="msg err oculto" role="alert"></div>
+    <button class="btn" id="bRut" onclick="continuarRut()">Continuar <svg class="i"><use href="#i-flecha"/></svg></button>
+  </section>
+
+  <!-- Paso 2: registro (solo una vez) -->
+  <section id="vRegistro" class="card oculto">
+    <div class="card-top"><div class="chip-ico"><svg class="i"><use href="#i-user"/></svg></div><h2>Regístrate</h2></div>
+    <p class="sub">Es una sola vez. La próxima vez solo eliges tu taller.</p>
+    <label for="rRut">RUT</label><input id="rRut" class="num" disabled>
+    <label for="rNombre">Nombre y apellido</label><input id="rNombre" autocomplete="name" maxlength="80" placeholder="Ej: Camila Calfuqueo">
+    <label for="rFecha">Fecha de nacimiento</label><input id="rFecha" type="date">
+    <label for="rGenero">Género</label>
+    <select id="rGenero"><option value="">Elige…</option><option>Femenino</option><option>Masculino</option><option>Otro</option></select>
+    <label for="rSector">Sector donde vives</label><select id="rSector"></select>
+    <label for="rTel">Teléfono (opcional)</label><input id="rTel" type="tel" inputmode="tel" maxlength="20" placeholder="+56 9 ...">
+    <div id="errReg" class="msg err oculto" role="alert"></div>
+    <button class="btn" id="bReg" onclick="registrar()">Registrarme</button>
+    <button class="link" onclick="mostrar('vRut')">Volver</button>
+  </section>
+
+  <!-- Paso 3: marcar asistencia -->
+  <section id="vMarcar" class="card oculto">
+    <h2 id="saludo">Hola</h2>
+    <p class="sub">¿A qué taller viniste hoy?</p>
+    <div id="listaTalleres" class="talleres" role="radiogroup" aria-label="Talleres"></div>
+    <button class="link verde" id="bTodos" onclick="verTodos()">Ver talleres de otros espacios</button>
+    <div id="errMarcar" class="msg err oculto" role="alert"></div>
+    <button class="btn" id="bMarcar" onclick="marcar()" disabled><svg class="i"><use href="#i-check-c"/></svg> Marcar asistencia</button>
+    <button class="link" onclick="noSoyYo()">No soy yo / usar otro RUT</button>
+  </section>
+
+  <!-- Resultado: solo se muestra cuando el servidor confirmó que guardó -->
+  <section id="vOk" class="card res oculto" role="status" aria-live="polite">
+    <div class="trofeo">
+      <div class="aro"><svg class="i"><use id="okIco" href="#i-check"/></svg></div>
+      <div class="medalla"><svg class="i"><use href="#i-medalla"/></svg></div>
+    </div>
+    <p class="kicker" id="okKicker">¡Buen entrenamiento!</p>
+    <h2 id="okTitulo">Asistencia guardada</h2>
+    <p class="gracias" id="okNombre"></p>
+    <div class="detalle">
+      <div class="ic"><svg class="i"><use id="okTallerIco" href="#i-trofeo"/></svg></div>
+      <div><b id="okDetalle"></b><span id="okFecha"></span></div>
+    </div>
+    <p class="nota" id="okNota"></p>
+    <button class="btn sec" onclick="volverAMarcar()">Marcar otro taller</button>
+    <div class="cuenta oculto" id="cuenta"><i></i></div>
+  </section>
+
+  <p class="pie">Polideportivo Municipal de Curarrehue</p>
+</main>
+
+<script>
+  const ESPACIO = <?= espacio ?>;
+  const KIOSCO = <?= kiosco ?>;
+  const LS = { rut:'poli_rut', nombre:'poli_nombre', taller:'poli_ultimo_taller' };
+  let DATOS = null, rutActual = '', nombreActual = '', tallerSel = '', mostrarTodos = false;
+
+  function $(id) { return document.getElementById(id); }
+  function mostrar(id) {
+    ['cargando','vRut','vRegistro','vMarcar','vOk'].forEach(v => $(v).classList.toggle('oculto', v !== id));
+    window.scrollTo(0,0);
+  }
+  function error(id, txt) {
+    $(id).innerHTML = txt ? '<svg class="i"><use href="#i-alerta"/></svg><span>' + esc(txt) + '</span>' : '';
+    $(id).classList.toggle('oculto', !txt);
+  }
+  function guardarLocal(k, v) { if (!KIOSCO) try { localStorage.setItem(k, v); } catch(e) {} }
+  function leerLocal(k) { if (KIOSCO) return ''; try { return localStorage.getItem(k) || ''; } catch(e) { return ''; } }
+  function borrarLocal() { try { localStorage.removeItem(LS.rut); localStorage.removeItem(LS.nombre); } catch(e) {} }
+  const SIN_CONEXION = 'No hay conexión o el servidor no respondió. Tu asistencia NO quedó guardada: revisa tu internet e inténtalo de nuevo.';
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function ocupado(b, txt) { b.disabled = true; b.dataset.html = b.dataset.html || b.innerHTML; b.innerHTML = esc(txt); b.classList.add('cargando-btn'); }
+  function libre(b) { b.disabled = false; if (b.dataset.html) b.innerHTML = b.dataset.html; b.classList.remove('cargando-btn'); }
+
+  // --- Tema claro / oscuro ---
+  function pintarTema() { $('icoTema').setAttribute('href', document.documentElement.classList.contains('dark') ? '#i-sol' : '#i-luna'); }
+  function cambiarTema() {
+    const osc = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('poli_tema', osc ? 'oscuro' : 'claro'); } catch(e) {}
+    pintarTema();
+  }
+  pintarTema();
+
+  // --- Ícono según el nombre del taller o espacio ---
+  function icono(nombre) {
+    const n = String(nombre || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (/basquet|basket/.test(n)) return 'i-basquet';
+    if (/volei|voley|volley/.test(n)) return 'i-voley';
+    if (/futbol|baby/.test(n)) return 'i-futbol';
+    if (/bocha|petanca/.test(n)) return 'i-bochas';
+    if (/musculacion|acondicionamiento|pesas|gimnasio libre/.test(n)) return 'i-pesa';
+    if (/funcional|crossfit|hiit|circuito/.test(n)) return 'i-crono';
+    if (/box|kick|aero|zumba|baile/.test(n)) return 'i-rayo';
+    if (/salud|masama|cardio|vida sana/.test(n)) return 'i-corazon';
+    if (/adulto mayor|caminata|ruka/.test(n)) return 'i-caminar';
+    if (/mujer|running|atletismo|movimiento/.test(n)) return 'i-correr';
+    return 'i-trofeo';
+  }
+  function iconoEspacio(cod) { return cod === 'musculacion' ? 'i-pesa' : cod === 'gimnasio' ? 'i-basquet' : 'i-trofeo'; }
+
+  // --- RUT: formato y validación (igual que en el servidor) ---
+  function limpiarRut(r) { return String(r||'').toUpperCase().replace(/[^0-9K]/g,''); }
+  function rutValido(r) {
+    r = limpiarRut(r); if (r.length < 2 || r.length > 9) return false;
+    const c = r.slice(0,-1), dv = r.slice(-1); if (!/^\d+$/.test(c) || Number(c) < 100000) return false;
+    let s = 0, m = 2; for (let i = c.length-1; i >= 0; i--) { s += Number(c[i])*m; m = m === 7 ? 2 : m+1; }
+    const x = 11 - (s % 11); return (x === 11 ? '0' : x === 10 ? 'K' : String(x)) === dv;
+  }
+  function formatoRut(r) {
+    r = limpiarRut(r); if (r.length < 2) return r;
+    return r.slice(0,-1).replace(/^0+/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.') + '-' + r.slice(-1);
+  }
+  $('rut').addEventListener('input', e => { e.target.value = formatoRut(e.target.value); });
+  $('rut').addEventListener('keydown', e => { if (e.key === 'Enter') continuarRut(); });
+
+  // --- Inicio ---
+  google.script.run
+    .withSuccessHandler(d => {
+      DATOS = d;
+      if (d.espacio) { $('subtitulo').textContent = d.espacio.nombre; $('logoIco').innerHTML = '<use href="#' + iconoEspacio(d.espacio.codigo) + '"/>'; }
+      $('rSector').innerHTML = '<option value="">Elige…</option>' + d.sectores.map(s => '<option>' + esc(s) + '</option>').join('');
+      const r = leerLocal(LS.rut);
+      if (r && rutValido(r)) { rutActual = r; nombreActual = leerLocal(LS.nombre); irAMarcar(); }
+      else mostrar('vRut');
+    })
+    .withFailureHandler(() => { $('txtCargando').textContent = 'No se pudo cargar la página. Revisa tu conexión y vuelve a escanear el QR.'; })
+    .datosIniciales(ESPACIO);
+
+  function continuarRut() {
+    const r = $('rut').value;
+    if (!rutValido(r)) { error('errRut', 'El RUT no es válido. Revisa los números y el dígito verificador (el número o K después del guion).'); return; }
+    error('errRut', ''); ocupado($('bRut'), 'Buscando');
+    google.script.run
+      .withSuccessHandler(res => {
+        libre($('bRut'));
+        if (!res.ok) { error('errRut', res.mensaje); return; }
+        rutActual = res.rut;
+        if (res.registrado) { nombreActual = res.nombre; guardarLocal(LS.rut, rutActual); guardarLocal(LS.nombre, nombreActual); irAMarcar(); }
+        else { $('rRut').value = res.rut; error('errReg', ''); mostrar('vRegistro'); $('rNombre').focus(); }
+      })
+      .withFailureHandler(() => { libre($('bRut')); error('errRut', 'No hay conexión. Inténtalo de nuevo.'); })
+      .consultarRut(r);
+  }
+
+  function registrar() {
+    const d = { rut: rutActual, nombre: $('rNombre').value.trim(), fechaNac: $('rFecha').value,
+      genero: $('rGenero').value, sector: $('rSector').value, telefono: $('rTel').value.trim() };
+    if (d.nombre.split(/\s+/).length < 2) return error('errReg', 'Escribe tu nombre y apellido.');
+    if (!d.fechaNac) return error('errReg', 'Ingresa tu fecha de nacimiento.');
+    if (!d.genero) return error('errReg', 'Elige una opción de género.');
+    if (!d.sector) return error('errReg', 'Elige tu sector.');
+    error('errReg', ''); ocupado($('bReg'), 'Guardando');
+    google.script.run
+      .withSuccessHandler(res => {
+        libre($('bReg'));
+        if (!res.ok) return error('errReg', res.mensaje);
+        nombreActual = res.nombre; guardarLocal(LS.rut, res.rut); guardarLocal(LS.nombre, res.nombre); irAMarcar();
+      })
+      .withFailureHandler(() => { libre($('bReg')); error('errReg', 'No hay conexión. Tu registro no se guardó, inténtalo de nuevo.'); })
+      .registrarParticipante(d);
+  }
+
+  function irAMarcar() {
+    $('saludo').textContent = nombreActual ? 'Hola, ' + nombreActual : 'Hola';
+    tallerSel = ''; mostrarTodos = !ESPACIO || !DATOS.espacio;
+    pintarTalleres(); error('errMarcar', ''); mostrar('vMarcar');
+  }
+
+  function pintarTalleres() {
+    const lista = DATOS.talleres.filter(t => mostrarTodos || t.espacio === DATOS.espacio.codigo);
+    const ultimo = leerLocal(LS.taller);
+    if (!tallerSel && lista.some(t => t.nombre === ultimo)) tallerSel = ultimo;
+    if (!tallerSel && lista.length === 1) tallerSel = lista[0].nombre;
+    $('listaTalleres').innerHTML = lista.map((t, i) => {
+      const sel = t.nombre === tallerSel;
+      return '<button type="button" role="radio" aria-checked="' + sel + '" class="taller' + (sel ? ' sel' : '') + '" data-i="' + i + '">' +
+        '<span class="ic"><svg class="i"><use href="#' + icono(t.nombre) + '"/></svg></span>' +
+        '<span class="tx"><b>' + esc(t.nombre) + '</b><small>' + esc([t.dias, t.horario].filter(Boolean).join(' · ')) + '</small></span>' +
+        '<svg class="i ok"><use href="#i-check-c"/></svg></button>';
+    }).join('');
+    $('listaTalleres').querySelectorAll('.taller').forEach(b => b.onclick = () => { tallerSel = lista[b.dataset.i].nombre; pintarTalleres(); });
+    $('bTodos').classList.toggle('oculto', mostrarTodos);
+    $('bMarcar').disabled = !tallerSel;
+  }
+  function verTodos() { mostrarTodos = true; pintarTalleres(); }
+
+  let enviando = false, reinicio = null;
+  function marcar() {
+    if (enviando || !tallerSel) return;
+    enviando = true; error('errMarcar', ''); ocupado($('bMarcar'), 'Guardando');
+    const fin = () => { enviando = false; libre($('bMarcar')); $('bMarcar').disabled = !tallerSel; };
+    google.script.run
+      .withSuccessHandler(res => {
+        fin();
+        if (!res.ok) {
+          if (res.noRegistrado) { borrarLocal(); $('rRut').value = rutActual; mostrar('vRegistro'); return error('errReg', res.mensaje); }
+          return error('errMarcar', res.mensaje);
+        }
+        // Solo aquí, con la confirmación del servidor, se muestra "Asistencia guardada"
+        guardarLocal(LS.taller, res.taller);
+        const dup = !!res.duplicado, hoy = new Date();
+        $('vOk').classList.toggle('dup', dup);
+        $('okIco').setAttribute('href', dup ? '#i-cal' : '#i-check');
+        $('okKicker').textContent = dup ? 'Todo en orden' : '¡Buen entrenamiento!';
+        $('okTitulo').textContent = dup ? 'Ya estabas marcado hoy' : 'Asistencia guardada';
+        $('okNombre').textContent = res.nombre ? (dup ? 'No te preocupes, ' : '¡Gracias, ') + res.nombre + (dup ? '.' : '!') : '¡Gracias!';
+        $('okTallerIco').setAttribute('href', '#' + icono(res.taller));
+        $('okDetalle').textContent = res.taller;
+        $('okFecha').textContent = [hoy.getDate(), hoy.getMonth() + 1].map(n => String(n).padStart(2, '0')).join('-') + '-' + hoy.getFullYear() + ' · ' + res.hora + ' hrs';
+        $('okNota').textContent = dup ? res.mensaje : 'Tu asistencia quedó registrada.';
+        mostrar('vOk');
+        if (KIOSCO) {
+          $('cuenta').classList.remove('oculto');
+          const barra = $('cuenta').firstElementChild; barra.style.animation = 'none'; barra.offsetWidth; barra.style.animation = '';
+          clearTimeout(reinicio);
+          reinicio = setTimeout(() => { rutActual = ''; nombreActual = ''; $('rut').value = ''; mostrar('vRut'); }, 5000);
+        }
+      })
+      .withFailureHandler(() => { fin(); error('errMarcar', SIN_CONEXION); })
+      .marcarAsistencia(rutActual, tallerSel, ESPACIO, 'qr');
+  }
+
+  function volverAMarcar() { clearTimeout(reinicio); if (KIOSCO) { $('rut').value = ''; mostrar('vRut'); } else irAMarcar(); }
+  function noSoyYo() { borrarLocal(); rutActual = ''; nombreActual = ''; $('rut').value = ''; mostrar('vRut'); }
+</script>
+</body>
+</html>

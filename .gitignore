@@ -1,0 +1,14 @@
+# Datos locales del simulador (se generan al probar)
+prueba-local/datos-prueba.json
+
+# Respaldos y material de trabajo que no va al repositorio
+respaldo-antes-de-stitch/
+stitch_polideportivo_asistencia_app/
+*.zip
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
