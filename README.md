@@ -16,9 +16,15 @@ Funciona sobre **Google Apps Script + Google Sheets**: no necesita servidor prop
 | --- | --- | --- |
 | ![Ingresar RUT](docs/capturas/celular-rut.png) | ![Registro](docs/capturas/celular-registro.png) | ![Ya estabas marcado hoy](docs/capturas/celular-ya-marcado.png) |
 
+| Aviso de privacidad | Cargando | Conexión lenta |
+| --- | --- | --- |
+| ![Aviso de privacidad en el registro](docs/capturas/celular-aviso-privacidad.png) | ![Animación de carga](docs/capturas/celular-cargando.png) | ![Aviso de conexión lenta](docs/capturas/celular-conexion-lenta.png) |
+
 **Panel de encargados**
 
 ![Panel, asistencia del día](docs/capturas/panel-dia-claro.png)
+![Ventana para confirmar antes de eliminar](docs/capturas/panel-confirmar-eliminar.png)
+![Ventana de error en modo oscuro](docs/capturas/panel-error-oscuro.png)
 ![Panel, reportes en modo oscuro](docs/capturas/panel-reportes-oscuro.png)
 
 ## Funcionalidades
@@ -27,6 +33,8 @@ Funciona sobre **Google Apps Script + Google Sheets**: no necesita servidor prop
 - Un QR por espacio (gimnasio, sala de musculación) que muestra primero los talleres de ese espacio.
 - Identificación por RUT con validación del dígito verificador (en el navegador y en el servidor).
 - Registro único: nombre, fecha de nacimiento, género, sector y teléfono opcional. El teléfono recuerda el RUT para las siguientes visitas.
+- Aviso de privacidad en el registro: para qué se usan los datos y quién los ve.
+- Animación de carga mientras espera al servidor, con un aviso si la conexión está lenta.
 - "Asistencia guardada" solo aparece cuando el servidor confirma que se guardó; si no hay conexión, se avisa claramente que no quedó registrada.
 - Evita marcas dobles del mismo taller en el mismo día.
 - Modo recepción (`?kiosco=1`) para un equipo compartido: no recuerda el RUT y vuelve al inicio solo.
@@ -38,6 +46,7 @@ Funciona sobre **Google Apps Script + Google Sheets**: no necesita servidor prop
 - Alertas de personas que no vienen hace más de 30 días.
 - Marcar asistencia a mano para quien no tiene teléfono.
 - Corregir o eliminar el registro de una persona; cada cambio queda anotado en la hoja "Cambios".
+- Ventanas propias para confirmar, avisar errores (con "Intentar otra vez") y éxitos, en lugar de las alertas del navegador. Accesibles con teclado: Esc cierra y el foco parte en "Cancelar".
 - Descargar la planilla en Excel e imprimir los afiches QR (`?vista=qr`).
 - Respaldo semanal automático en Google Drive.
 
@@ -46,6 +55,7 @@ Funciona sobre **Google Apps Script + Google Sheets**: no necesita servidor prop
 - **Google Apps Script** (`Codigo.gs`) como backend y `HtmlService` para las páginas.
 - **Google Sheets** como base de datos, con `LockService` para que dos personas marcando al mismo tiempo no se pisen.
 - La clave del panel se guarda en *Script Properties*, nunca en el código.
+- Afiches QR generados en el propio navegador, sin depender de servicios externos.
 - Interfaz en HTML, CSS y JavaScript sin frameworks: el diseño se creó con Google Stitch y se implementó con CSS propio, íconos SVG en línea y la fuente Inter, para que cargue rápido incluso con mala señal. Ver [docs/sistema-de-diseno.md](docs/sistema-de-diseno.md).
 - Simulador local en Node.js (`prueba-local/servidor.js`) que ejecuta el mismo `Codigo.gs` reemplazando Google Sheets por un archivo JSON.
 
@@ -93,6 +103,13 @@ Los datos se guardan en `prueba-local/datos-prueba.json` (ignorado por git); bó
 
 Los talleres, sectores y espacios se editan directamente en sus hojas de la planilla.
 
+## Créditos
+
+- Diseño visual generado con Google Stitch e implementado a mano.
+- Animación de carga basada en [Loader de jeremyssocial (nr.bln)](https://uiverse.io/jeremyssocial/ugly-bullfrog-62) en Uiverse.io, licencia MIT, adaptada a los colores del proyecto.
+- Generación de códigos QR con [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) de Kazuhiko Arase, licencia MIT (incluido en `QR.html`).
+- Fuente [Inter](https://rsms.me/inter/), licencia SIL Open Font License.
+
 ## Licencia
 
-[MIT](LICENSE)
+[MIT](LICENSE). Los componentes de terceros mantienen sus propias licencias MIT, indicadas en el código.

@@ -122,9 +122,77 @@
   #login label, #login .msg { text-align:left; }
   #login input, #login .btn { width:100%; } #login .btn { margin-top:14px; height:50px; font-size:16px; }
   .cargando { color:var(--texto-2); padding:8px 0; }
+
+  /* ===== Ventanas propias (reemplazan alert/confirm del navegador) ===== */
+  .velo { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:16px; background:rgba(15,23,42,.45);
+    -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); animation:aparecer .18s ease-out; }
+  html.dark .velo { background:rgba(2,6,23,.65); }
+  @keyframes aparecer { from { opacity:0; } to { opacity:1; } }
+  @keyframes subir { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:none; } }
+  .ventana { position:relative; width:100%; max-width:420px; background:var(--sup); color:var(--texto); border:1px solid var(--borde-2); border-radius:20px;
+    box-shadow:0 24px 60px rgba(15,23,42,.25); animation:subir .22s cubic-bezier(.2,0,0,1); outline:none; }
+  .ventana h4 { margin:0; font-size:20px; line-height:28px; font-weight:700; letter-spacing:-.15px; }
+  .ventana p { margin:6px 0 0; font-size:15px; line-height:22px; color:var(--texto-2); white-space:pre-line; }
+  .ventana .ico { display:grid; place-items:center; border-radius:50%; flex-shrink:0; }
+  .ventana .ico svg.i { vertical-align:0; }
+  /* Confirmar (centrada, botones apilados) */
+  .ventana.confirmar { padding:28px 24px 22px; text-align:center; }
+  .ventana.confirmar .ico { width:60px; height:60px; margin:0 auto 14px; font-size:28px; background:var(--error-cont); color:var(--error); box-shadow:0 0 0 8px rgba(220,38,38,.08); }
+  .ventana .acciones { display:flex; flex-direction:column; gap:10px; margin-top:22px; }
+  .ventana .acciones .btn { width:100%; height:48px; font-size:15px; }
+  .btn.rojo { background:var(--error); color:#fff; box-shadow:0 6px 18px rgba(220,38,38,.35); }
+  html.dark .btn.rojo { background:#DC2626; }
+  /* Aviso (error / éxito): ícono al lado, X para cerrar, brillo de color */
+  .ventana.aviso { padding:26px 24px 20px; overflow:hidden; }
+  .ventana.aviso::before { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background:radial-gradient(120% 140% at 100% 100%, var(--tinte), transparent 60%); }
+  .ventana.aviso .fila-a { position:relative; display:flex; gap:16px; align-items:flex-start; padding-right:24px; }
+  .ventana.aviso .ico { width:52px; height:52px; font-size:28px; background:var(--tinte-fuerte); color:var(--color); }
+  .ventana.aviso h4 { font-size:22px; }
+  .ventana.aviso .acciones { position:relative; flex-direction:row; justify-content:flex-end; }
+  .ventana.aviso .acciones .btn { width:auto; padding:0 20px; background:transparent; color:var(--color); border:1.5px solid var(--color); box-shadow:none; }
+  .ventana.aviso .acciones .btn:hover { background:var(--tinte-fuerte); }
+  .ventana.error { --color:var(--error); --tinte:rgba(220,38,38,.12); --tinte-fuerte:var(--error-cont); border-color:rgba(220,38,38,.35);
+    box-shadow:0 24px 60px rgba(15,23,42,.25), 0 0 0 1px rgba(220,38,38,.10), 0 0 40px rgba(220,38,38,.15); }
+  html.dark .ventana.error { --tinte:rgba(248,113,113,.16); border-color:rgba(248,113,113,.45); box-shadow:0 24px 60px rgba(0,0,0,.5), 0 0 48px rgba(248,113,113,.18); }
+  .ventana.exito { --color:var(--verde-osc); --tinte:rgba(34,197,94,.14); --tinte-fuerte:var(--verde-cont); border-color:rgba(34,197,94,.40);
+    box-shadow:0 24px 60px rgba(15,23,42,.25), 0 0 40px rgba(34,197,94,.18); }
+  html.dark .ventana.exito { box-shadow:0 24px 60px rgba(0,0,0,.5), 0 0 48px rgba(34,197,94,.20); }
+  .cerrar { position:absolute; top:12px; right:12px; z-index:1; width:36px; height:36px; border:0; border-radius:50%; background:transparent; color:var(--texto-2);
+    display:grid; place-items:center; font-size:20px; cursor:pointer; }
+  .cerrar:hover { background:var(--sup-baja); color:var(--texto); }
+  .btn:focus-visible, .cerrar:focus-visible { outline:3px solid rgba(34,197,94,.55); outline-offset:2px; }
+  .barra-tiempo { position:absolute; left:0; bottom:0; height:3px; background:var(--color); animation:cuenta linear forwards; }
+  @keyframes cuenta { from { width:100%; } to { width:0; } }
+  @media (max-width:480px) { .ventana.aviso .acciones .btn { width:100%; } }
+  @media (prefers-reduced-motion: reduce) { .velo, .ventana, .barra-tiempo { animation:none !important; } }
+  /* ===== Animación de carga =====
+     Basada en "Loader" de jeremyssocial (nr.bln) en Uiverse.io: https://uiverse.io/jeremyssocial/ugly-bullfrog-62
+     Licencia MIT, Copyright 2026 jeremyssocial (nr.bln). Adaptada a los colores del Polideportivo y a modo claro/oscuro. */
+  .terminal { --t-fondo:#FFFFFF; --t-barra:#E2E8F0; --t-borde:#CBD5E1; --t-texto:#15803D; --t-titulo:#3F465C;
+    position:relative; overflow:hidden; width:15em; margin:0 auto; padding:2.7em 1.1em 1.1em; text-align:left;
+    font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono","Courier New",monospace; font-size:15px;
+    background:var(--t-fondo); color:var(--t-texto); border:1px solid var(--t-borde); border-radius:12px;
+    box-shadow:0 10px 30px rgba(15,23,42,.12), 0 0 0 4px rgba(34,197,94,.10); }
+  html.dark .terminal { --t-fondo:#0B1220; --t-barra:#1E293B; --t-borde:#334155; --t-texto:#4ADE80; --t-titulo:#A3ABC4;
+    box-shadow:0 10px 30px rgba(0,0,0,.45), 0 0 26px rgba(34,197,94,.14); }
+  .terminal-barra { position:absolute; top:0; left:0; right:0; height:1.9em; padding:0 .8em; background:var(--t-barra);
+    display:flex; align-items:center; justify-content:space-between; }
+  .terminal-titulo { color:var(--t-titulo); font-size:.85em; font-weight:600; }
+  .terminal-luces i { display:inline-block; width:.62em; height:.62em; margin-left:.4em; border-radius:50%; background:#EF4444; }
+  .terminal-luces i:nth-child(2) { background:#FACC15; } .terminal-luces i:nth-child(3) { background:#22C55E; }
+  .terminal-texto { --n:11; display:inline-block; vertical-align:top; width:0; white-space:nowrap; overflow:hidden; border-right:.15em solid var(--t-texto);
+    animation:t-escribir 3.2s steps(var(--n)) infinite, t-cursor .5s step-end infinite alternate; }
+  @keyframes t-escribir { 0%, 10% { width:0; } 45%, 60% { width:calc(var(--n) * 1ch); } 90%, 100% { width:0; } }
+  @keyframes t-cursor { 50% { border-right-color:transparent; } }
+  .terminal-lento { max-width:290px; margin:16px auto 0; font-size:14px; line-height:20px; color:var(--texto-2); text-align:center; }
+  .cargador { position:fixed; inset:0; z-index:40; display:grid; place-content:center; padding:16px; background:rgba(248,250,252,.62);
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+  html.dark .cargador { background:rgba(15,23,42,.62); }
+  @media (prefers-reduced-motion: reduce) { .terminal-texto { width:auto !important; animation:none !important; border-right-color:transparent; } }
   @media (max-width:640px) { main { padding:16px; } .cab { padding:12px 16px; } .barra-f { grid-template-columns:110px 1fr 40px; } }
   @media print {
-    header, nav, .noprint, .cancha { display:none !important; }
+    header, nav, .noprint, .cancha, .velo, .cargador { display:none !important; }
     html, html.dark { --fondo:#fff; --sup:#fff; --sup-baja:#f4f4f4; --texto:#000; --texto-2:#444; --borde-2:#ccc; }
     .card { box-shadow:none; break-inside:avoid; } main { padding:0; }
   }
@@ -145,6 +213,9 @@
   <symbol id="i-imp" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
   <symbol id="i-recargar" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
   <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l3 3 5-6"/></symbol>
+  <symbol id="i-basura" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
   <symbol id="i-luna" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
   <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
 </svg>
@@ -266,11 +337,96 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fechaCl = f => String(f || '').split('-').reverse().join('-');
   function msg(id, txt, ok) { const e = $(id); e.textContent = txt; e.className = 'msg ' + (ok ? 'okm' : 'err'); e.classList.toggle('oculto', !txt); }
+  // ===== Animación de carga: Cargador.mostrar('Guardando...') / Cargador.ocultar() =====
+  // Aparece solo si la espera pasa de 0,35 s (evita parpadeos) y avisa si la conexión está lenta (más de 8 s).
+  function terminalHTML(texto) {
+    return '<div class="terminal"><div class="terminal-barra"><span class="terminal-titulo">Estado</span>' +
+      '<span class="terminal-luces"><i></i><i></i><i></i></span></div>' +
+      '<span class="terminal-texto" style="--n:' + texto.length + '">' + esc(texto) + '</span></div>';
+  }
+  const Cargador = (() => {
+    let el = null, tMostrar = null, tLento = null, pendientes = 0;
+    function limpiar() { clearTimeout(tMostrar); clearTimeout(tLento); }
+    return {
+      mostrar(texto) {
+        pendientes++;
+        if (!el) { el = document.createElement('div'); el.className = 'cargador oculto'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+        limpiar();
+        el.innerHTML = terminalHTML(texto || 'Cargando...') + '<p class="terminal-lento oculto">La conexión está lenta. Espera un poco más y no cierres esta página.</p>';
+        tMostrar = setTimeout(() => el.classList.remove('oculto'), 350);
+        tLento = setTimeout(() => el.querySelector('.terminal-lento').classList.remove('oculto'), 8000);
+      },
+      ocultar() {
+        pendientes = Math.max(0, pendientes - 1);
+        if (pendientes || !el) return;
+        limpiar(); el.classList.add('oculto');
+      }
+    };
+  })();
+
+  // ===== Ventanas propias: ventana({ tipo:'confirmar'|'error'|'exito', titulo, texto, aceptar, cancelar, segundos }) -> Promise<boolean>
+  function ventana(o) {
+    return new Promise(resolver => {
+      const tipo = o.tipo || 'error', conf = tipo === 'confirmar';
+      const previo = document.activeElement;
+      const velo = document.createElement('div'); velo.className = 'velo';
+      const ico = conf ? 'i-alerta' : tipo === 'exito' ? 'i-check-c' : 'i-alerta';
+      velo.innerHTML =
+        '<div class="ventana ' + (conf ? 'confirmar' : 'aviso ' + tipo) + '" role="' + (conf || tipo === 'error' ? 'alertdialog' : 'dialog') + '" aria-modal="true" aria-labelledby="vTit" aria-describedby="vTxt" tabindex="-1">' +
+          (conf ? '' : '<button class="cerrar" type="button" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button>') +
+          (conf ? '<div class="ico"><svg class="i"><use href="#' + ico + '"/></svg></div><h4 id="vTit"></h4><p id="vTxt"></p>'
+                : '<div class="fila-a"><div class="ico"><svg class="i"><use href="#' + ico + '"/></svg></div><div><h4 id="vTit"></h4><p id="vTxt"></p></div></div>') +
+          '<div class="acciones">' +
+            '<button class="btn ' + (conf ? 'rojo' : '') + ' bAceptar" type="button"></button>' +
+            (conf ? '<button class="btn sec bCancelar" type="button"></button>' : '') +
+          '</div>' +
+          (o.segundos ? '<i class="barra-tiempo" style="animation-duration:' + o.segundos + 's"></i>' : '') +
+        '</div>';
+      velo.querySelector('#vTit').textContent = o.titulo || '';
+      velo.querySelector('#vTxt').textContent = o.texto || '';
+      const bA = velo.querySelector('.bAceptar'), bC = velo.querySelector('.bCancelar'), bX = velo.querySelector('.cerrar');
+      bA.innerHTML = (conf ? '<svg class="i"><use href="#i-basura"/></svg>' : '') + esc(o.aceptar || (conf ? 'Aceptar' : 'Entendido'));
+      if (bC) bC.textContent = o.cancelar || 'Cancelar';
+      const fondo = [$('app'), $('login'), document.querySelector('header')];
+      let temporizador = null;
+      function cerrar(valor) {
+        clearTimeout(temporizador); document.removeEventListener('keydown', teclas, true);
+        fondo.forEach(e => e && (e.inert = false)); document.body.style.overflow = '';
+        velo.remove(); if (previo && previo.focus) previo.focus(); resolver(valor);
+      }
+      function teclas(e) {
+        if (e.key === 'Escape') { e.preventDefault(); cerrar(false); }
+        else if (e.key === 'Tab') { // mantiene el foco dentro de la ventana
+          const f = [...velo.querySelectorAll('button')]; const i = f.indexOf(document.activeElement);
+          e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+        }
+      }
+      bA.onclick = () => cerrar(true);
+      if (bC) bC.onclick = () => cerrar(false);
+      if (bX) bX.onclick = () => cerrar(false);
+      velo.addEventListener('mousedown', e => { if (e.target === velo && !conf) cerrar(false); });
+      document.addEventListener('keydown', teclas, true);
+      fondo.forEach(e => e && (e.inert = true)); document.body.style.overflow = 'hidden';
+      document.body.appendChild(velo);
+      (bC || bA).focus();
+      if (o.segundos) temporizador = setTimeout(() => cerrar(true), o.segundos * 1000);
+    });
+  }
+  const confirmar = (titulo, texto, aceptar) => ventana({ tipo: 'confirmar', titulo, texto, aceptar });
+  const avisarError = (texto, reintentar) => ventana({ tipo: 'error', titulo: '¡Ups!', texto, aceptar: reintentar ? 'Intentar otra vez' : 'Entendido' })
+    .then(ok => { if (ok && reintentar) reintentar(); });
+  const avisarExito = (titulo, texto) => ventana({ tipo: 'exito', titulo, texto, aceptar: 'Listo', segundos: 4 });
+
+  const TEXTO_CARGA = { panelReporte: 'Calculando...', panelCrearHoja: 'Creando hoja...', panelMarcar: 'Guardando...', panelEliminarAsistencia: 'Eliminando...',
+    panelEliminarParticipante: 'Eliminando...', panelEditarParticipante: 'Guardando...', panelBuscarParticipante: 'Buscando...' };
   function llamar(fn, args, ok, fallo) {
-    google.script.run.withSuccessHandler(ok).withFailureHandler(e => {
+    Cargador.mostrar(TEXTO_CARGA[fn] || 'Cargando...');
+    google.script.run.withSuccessHandler(r => { Cargador.ocultar(); ok(r); }).withFailureHandler(e => {
+      Cargador.ocultar();
       const m = (e && e.message) || 'Error de conexión';
       if (/Clave incorrecta/.test(m)) { sessionStorage.removeItem('poli_clave'); location.reload(); }
-      (fallo || alert)(m);
+      const texto = /network|fetch|failed|conexi/i.test(m) ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.' : m;
+      if (fallo) fallo(texto); else avisarError(texto, () => llamar(fn, args, ok, fallo));
     })[fn].apply(null, args);
   }
 
@@ -285,7 +441,9 @@
 
   function entrar() {
     const c = CLAVE || $('clave').value;
+    Cargador.mostrar('Entrando...');
     google.script.run.withSuccessHandler(d => {
+      Cargador.ocultar();
       CLAVE = c; sessionStorage.setItem('poli_clave', c); INFO = d;
       $('login').classList.add('oculto'); $('app').classList.remove('oculto'); $('enlaces').classList.remove('oculto');
       $('lPlanilla').href = d.planilla; $('lExcel').href = d.excel;
@@ -293,7 +451,7 @@
       $('cSector').innerHTML = d.sectores.map(s => '<option>' + esc(s) + '</option>').join('');
       $('mTaller').innerHTML = d.talleres.map(t => '<option>' + esc(t.nombre) + '</option>').join('');
       cargarHoy();
-    }).withFailureHandler(e => { CLAVE = ''; sessionStorage.removeItem('poli_clave'); msg('errLogin', e.message); })
+    }).withFailureHandler(e => { Cargador.ocultar(); CLAVE = ''; sessionStorage.removeItem('poli_clave'); msg('errLogin', e.message); })
       .panelEntrar(c);
   }
   if (CLAVE) entrar();
@@ -334,10 +492,10 @@
     });
   }
 
-  function eliminarAsistencia(i) {
+  async function eliminarAsistencia(i) {
     const f = HOY.filas[i];
-    if (!confirm('¿Eliminar la asistencia de ' + f.nombre + ' en ' + f.taller + ' (' + f.hora + ' hrs)?\n\nEsto no se puede deshacer.')) return;
-    llamar('panelEliminarAsistencia', [CLAVE, f.fila, f.rut, f.taller, HOY.fecha], () => cargarHoy());
+    if (!await confirmar('¿Eliminar esta asistencia?', f.nombre + ' · ' + f.taller + ' · ' + f.hora + ' hrs.\nEsta acción no se puede deshacer.', 'Eliminar')) return;
+    llamar('panelEliminarAsistencia', [CLAVE, f.fila, f.rut, f.taller, HOY.fecha], () => { cargarHoy(); avisarExito('Asistencia eliminada', 'Se borró la asistencia de ' + f.nombre + ' en ' + f.taller + '.'); });
   }
 
   let PERSONA = null;
@@ -360,12 +518,13 @@
       msg('msgCor', 'Cambios guardados. Se actualizaron ' + r.asistenciasActualizadas + ' asistencias anteriores.', true);
     }, e => msg('msgCor', e));
   }
-  function eliminarPersona() {
-    if (!confirm('¿Eliminar el registro de ' + PERSONA.nombre + ' (' + PERSONA.rut + ') y sus ' + PERSONA.asistencias + ' asistencias?\n\nEsto no se puede deshacer. Úsalo solo si el registro está equivocado.')) return;
+  async function eliminarPersona() {
+    if (!await confirmar('¿Eliminar este registro?', PERSONA.nombre + ' (' + PERSONA.rut + ') y sus ' + PERSONA.asistencias + ' asistencias se borrarán.\nEsta acción no se puede deshacer. Úsalo solo si el registro está equivocado.', 'Eliminar registro')) return;
     llamar('panelEliminarParticipante', [CLAVE, PERSONA.rut], r => {
       if (!r.ok) return msg('msgCor', r.mensaje);
       $('formCor').classList.add('oculto'); $('cRut').value = '';
       msg('msgCor', 'Registro eliminado, junto con ' + r.asistenciasBorradas + ' asistencias.', true);
+      avisarExito('Registro eliminado', 'Se borró el registro y sus ' + r.asistenciasBorradas + ' asistencias.');
     }, e => msg('msgCor', e));
   }
 

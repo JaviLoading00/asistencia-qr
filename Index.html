@@ -101,6 +101,11 @@
   .msg svg.i { font-size:20px; margin-top:1px; }
   .err { background:var(--error-cont); color:var(--on-error-cont); }
 
+  .privacidad { display:flex; gap:12px; align-items:flex-start; margin-top:18px; padding:14px; border-radius:var(--r-md); background:var(--sup-baja); border:1px solid var(--borde-2);
+    font-size:13px; line-height:19px; color:var(--texto-2); }
+  .privacidad svg.i { font-size:20px; color:var(--verde-osc); margin-top:1px; } html.dark .privacidad svg.i { color:var(--verde); }
+  .privacidad b { color:var(--texto); }
+
   /* Talleres */
   .talleres { display:flex; flex-direction:column; gap:8px; }
   .taller { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:12px 14px; border-radius:var(--r-md); cursor:pointer;
@@ -143,9 +148,31 @@
   @keyframes cuenta { from { width:100%; } to { width:0; } }
 
   /* Cargando */
-  .spinner { text-align:center; padding:72px 0; color:var(--texto-2); font-size:15px; }
-  .balon { width:52px; height:52px; margin:0 auto 14px; color:var(--verde); font-size:52px; animation:rebote .7s cubic-bezier(.3,0,.7,1) infinite alternate; }
-  @keyframes rebote { from { transform:translateY(-14px) rotate(0); } to { transform:translateY(8px) rotate(90deg); } }
+  .spinner { padding:72px 0; }
+  /* ===== Animación de carga =====
+     Basada en "Loader" de jeremyssocial (nr.bln) en Uiverse.io: https://uiverse.io/jeremyssocial/ugly-bullfrog-62
+     Licencia MIT, Copyright 2026 jeremyssocial (nr.bln). Adaptada a los colores del Polideportivo y a modo claro/oscuro. */
+  .terminal { --t-fondo:#FFFFFF; --t-barra:#E2E8F0; --t-borde:#CBD5E1; --t-texto:#15803D; --t-titulo:#3F465C;
+    position:relative; overflow:hidden; width:15em; margin:0 auto; padding:2.7em 1.1em 1.1em; text-align:left;
+    font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono","Courier New",monospace; font-size:15px;
+    background:var(--t-fondo); color:var(--t-texto); border:1px solid var(--t-borde); border-radius:12px;
+    box-shadow:0 10px 30px rgba(15,23,42,.12), 0 0 0 4px rgba(34,197,94,.10); }
+  html.dark .terminal { --t-fondo:#0B1220; --t-barra:#1E293B; --t-borde:#334155; --t-texto:#4ADE80; --t-titulo:#A3ABC4;
+    box-shadow:0 10px 30px rgba(0,0,0,.45), 0 0 26px rgba(34,197,94,.14); }
+  .terminal-barra { position:absolute; top:0; left:0; right:0; height:1.9em; padding:0 .8em; background:var(--t-barra);
+    display:flex; align-items:center; justify-content:space-between; }
+  .terminal-titulo { color:var(--t-titulo); font-size:.85em; font-weight:600; }
+  .terminal-luces i { display:inline-block; width:.62em; height:.62em; margin-left:.4em; border-radius:50%; background:#EF4444; }
+  .terminal-luces i:nth-child(2) { background:#FACC15; } .terminal-luces i:nth-child(3) { background:#22C55E; }
+  .terminal-texto { --n:11; display:inline-block; vertical-align:top; width:0; white-space:nowrap; overflow:hidden; border-right:.15em solid var(--t-texto);
+    animation:t-escribir 3.2s steps(var(--n)) infinite, t-cursor .5s step-end infinite alternate; }
+  @keyframes t-escribir { 0%, 10% { width:0; } 45%, 60% { width:calc(var(--n) * 1ch); } 90%, 100% { width:0; } }
+  @keyframes t-cursor { 50% { border-right-color:transparent; } }
+  .terminal-lento { max-width:290px; margin:16px auto 0; font-size:14px; line-height:20px; color:var(--texto-2); text-align:center; }
+  .cargador { position:fixed; inset:0; z-index:40; display:grid; place-content:center; padding:16px; background:rgba(248,250,252,.62);
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+  html.dark .cargador { background:rgba(15,23,42,.62); }
+  @media (prefers-reduced-motion: reduce) { .terminal-texto { width:auto !important; animation:none !important; border-right-color:transparent; } }
   @keyframes girar { to { transform:rotate(360deg); } }
   .pie { text-align:center; font-size:12px; color:var(--texto-2); margin-top:20px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
@@ -174,6 +201,7 @@
   <symbol id="i-alerta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
   <symbol id="i-luna" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
   <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
   <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
 
@@ -202,7 +230,10 @@
 </header>
 
 <main>
-  <div id="cargando" class="spinner"><svg class="i balon"><use href="#i-basquet"/></svg><span id="txtCargando">Cargando…</span></div>
+  <div id="cargando" class="spinner" role="status" aria-live="polite">
+    <div class="terminal"><div class="terminal-barra"><span class="terminal-titulo">Estado</span><span class="terminal-luces"><i></i><i></i><i></i></span></div><span class="terminal-texto" id="txtTerminal" style="--n:11">Cargando...</span></div>
+    <p class="terminal-lento oculto" id="txtCargando">La conexión está lenta. Espera un poco más y no cierres esta página.</p>
+  </div>
 
   <!-- Paso 1: ingresar RUT -->
   <section id="vRut" class="card oculto">
@@ -219,12 +250,16 @@
     <div class="card-top"><div class="chip-ico"><svg class="i"><use href="#i-user"/></svg></div><h2>Regístrate</h2></div>
     <p class="sub">Es una sola vez. La próxima vez solo eliges tu taller.</p>
     <label for="rRut">RUT</label><input id="rRut" class="num" disabled>
-    <label for="rNombre">Nombre y apellido</label><input id="rNombre" autocomplete="name" maxlength="80" placeholder="Ej: Camila Calfuqueo">
+    <label for="rNombre">Nombre y apellido</label><input id="rNombre" autocomplete="name" maxlength="80" placeholder="Ej: Ana Pérez">
     <label for="rFecha">Fecha de nacimiento</label><input id="rFecha" type="date">
     <label for="rGenero">Género</label>
     <select id="rGenero"><option value="">Elige…</option><option>Femenino</option><option>Masculino</option><option>Otro</option></select>
     <label for="rSector">Sector donde vives</label><select id="rSector"></select>
     <label for="rTel">Teléfono (opcional)</label><input id="rTel" type="tel" inputmode="tel" maxlength="20" placeholder="+56 9 ...">
+    <div class="privacidad" role="note">
+      <svg class="i"><use href="#i-escudo"/></svg>
+      <span><b>Tus datos están protegidos.</b> Usamos tu RUT, nombre, fecha de nacimiento, género y sector solo para registrar tu asistencia a los talleres y hacer estadísticas del Polideportivo (por edad, sector y género, sin nombres). Solo los ve el personal encargado del recinto; no se publican ni se comparten. Si quieres corregirlos o eliminarlos, pídeselo al encargado.</span>
+    </div>
     <div id="errReg" class="msg err oculto" role="alert"></div>
     <button class="btn" id="bReg" onclick="registrar()">Registrarme</button>
     <button class="link" onclick="mostrar('vRut')">Volver</button>
@@ -282,8 +317,34 @@
   function borrarLocal() { try { localStorage.removeItem(LS.rut); localStorage.removeItem(LS.nombre); } catch(e) {} }
   const SIN_CONEXION = 'No hay conexión o el servidor no respondió. Tu asistencia NO quedó guardada: revisa tu internet e inténtalo de nuevo.';
   function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function ocupado(b, txt) { b.disabled = true; b.dataset.html = b.dataset.html || b.innerHTML; b.innerHTML = esc(txt); b.classList.add('cargando-btn'); }
-  function libre(b) { b.disabled = false; if (b.dataset.html) b.innerHTML = b.dataset.html; b.classList.remove('cargando-btn'); }
+  // ===== Animación de carga: Cargador.mostrar('Guardando...') / Cargador.ocultar() =====
+  // Aparece solo si la espera pasa de 0,35 s (evita parpadeos) y avisa si la conexión está lenta (más de 8 s).
+  function terminalHTML(texto) {
+    return '<div class="terminal"><div class="terminal-barra"><span class="terminal-titulo">Estado</span>' +
+      '<span class="terminal-luces"><i></i><i></i><i></i></span></div>' +
+      '<span class="terminal-texto" style="--n:' + texto.length + '">' + esc(texto) + '</span></div>';
+  }
+  const Cargador = (() => {
+    let el = null, tMostrar = null, tLento = null, pendientes = 0;
+    function limpiar() { clearTimeout(tMostrar); clearTimeout(tLento); }
+    return {
+      mostrar(texto) {
+        pendientes++;
+        if (!el) { el = document.createElement('div'); el.className = 'cargador oculto'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+        limpiar();
+        el.innerHTML = terminalHTML(texto || 'Cargando...') + '<p class="terminal-lento oculto">La conexión está lenta. Espera un poco más y no cierres esta página.</p>';
+        tMostrar = setTimeout(() => el.classList.remove('oculto'), 350);
+        tLento = setTimeout(() => el.querySelector('.terminal-lento').classList.remove('oculto'), 8000);
+      },
+      ocultar() {
+        pendientes = Math.max(0, pendientes - 1);
+        if (pendientes || !el) return;
+        limpiar(); el.classList.add('oculto');
+      }
+    };
+  })();
+  function ocupado(b, txt) { Cargador.mostrar(txt + '...'); b.disabled = true; b.dataset.html = b.dataset.html || b.innerHTML; b.innerHTML = esc(txt); b.classList.add('cargando-btn'); }
+  function libre(b) { Cargador.ocultar(); b.disabled = false; if (b.dataset.html) b.innerHTML = b.dataset.html; b.classList.remove('cargando-btn'); }
 
   // --- Tema claro / oscuro ---
   function pintarTema() { $('icoTema').setAttribute('href', document.documentElement.classList.contains('dark') ? '#i-sol' : '#i-luna'); }
@@ -327,8 +388,10 @@
   $('rut').addEventListener('keydown', e => { if (e.key === 'Enter') continuarRut(); });
 
   // --- Inicio ---
+  const tCargaLenta = setTimeout(() => $('txtCargando').classList.remove('oculto'), 8000);
   google.script.run
     .withSuccessHandler(d => {
+      clearTimeout(tCargaLenta);
       DATOS = d;
       if (d.espacio) { $('subtitulo').textContent = d.espacio.nombre; $('logoIco').innerHTML = '<use href="#' + iconoEspacio(d.espacio.codigo) + '"/>'; }
       $('rSector').innerHTML = '<option value="">Elige…</option>' + d.sectores.map(s => '<option>' + esc(s) + '</option>').join('');
@@ -336,7 +399,8 @@
       if (r && rutValido(r)) { rutActual = r; nombreActual = leerLocal(LS.nombre); irAMarcar(); }
       else mostrar('vRut');
     })
-    .withFailureHandler(() => { $('txtCargando').textContent = 'No se pudo cargar la página. Revisa tu conexión y vuelve a escanear el QR.'; })
+    .withFailureHandler(() => { clearTimeout(tCargaLenta); $('txtTerminal').textContent = 'Sin conexión'; $('txtTerminal').style.setProperty('--n', 12);
+      $('txtCargando').textContent = 'No se pudo cargar la página. Revisa tu conexión y vuelve a escanear el QR.'; $('txtCargando').classList.remove('oculto'); })
     .datosIniciales(ESPACIO);
 
   function continuarRut() {
